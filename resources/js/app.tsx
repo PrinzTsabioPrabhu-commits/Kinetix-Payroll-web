@@ -18,6 +18,14 @@ createInertiaApp({
                 return AuthLayout;
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
+            // Pages using our custom AppLayout already — no persistent layout needed
+            case name === 'dashboard':
+            case name.startsWith('Employees/'):
+            case name.startsWith('Payroll/'):
+            case name.startsWith('Payslips/'):
+            case name.startsWith('Attendance/'):
+            case name.startsWith('Leave/'):
+                return null;
             default:
                 return AppLayout;
         }

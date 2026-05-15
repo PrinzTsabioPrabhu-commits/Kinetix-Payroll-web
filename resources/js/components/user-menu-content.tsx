@@ -1,16 +1,21 @@
 import { Link, router } from '@inertiajs/react';
-import { LogOut, Settings } from 'lucide-react';
+import { Check, Languages, LogOut, Settings } from 'lucide-react';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
     DropdownMenuLabel,
+    DropdownMenuPortal,
     DropdownMenuSeparator,
+    DropdownMenuSub,
+    DropdownMenuSubContent,
+    DropdownMenuSubTrigger,
 } from '@/components/ui/dropdown-menu';
 import { UserInfo } from '@/components/user-info';
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
 import { logout } from '@/routes';
 import { edit } from '@/routes/profile';
 import type { User } from '@/types';
+import { useI18n } from '@/i18n';
 
 type Props = {
     user: User;
@@ -18,10 +23,24 @@ type Props = {
 
 export function UserMenuContent({ user }: Props) {
     const cleanup = useMobileNavigation();
+    const { locale, locales, t } = useI18n();
 
     const handleLogout = () => {
         cleanup();
         router.flushAll();
+    };
+
+    const setLocale = (nextLocale: string) => {
+        router.post(
+            '/locale',
+            { locale: nextLocale },
+            { preserveScroll: true, onFinish: cleanup },
+        );
+    };
+
+    const localeLabel = (code: string) => {
+        const label = t(`locale.${code}`);
+        return label === `locale.${code}` ? code : label;
     };
 
     return (
@@ -33,6 +52,31 @@ export function UserMenuContent({ user }: Props) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
+                <DropdownMenuSub>
+                    <DropdownMenuSubTrigger>
+                        <Languages className="mr-2" />
+                        {t('common.language')}
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuPortal>
+                        <DropdownMenuSubContent>
+                            {locales.map((code) => (
+                                <DropdownMenuItem
+                                    key={code}
+                                    onSelect={() => setLocale(code)}
+                                >
+                                    <span className="flex items-center gap-2">
+                                        <span className="w-4">
+                                            {locale === code ? (
+                                                <Check className="h-4 w-4" />
+                                            ) : null}
+                                        </span>
+                                        {localeLabel(code)}
+                                    </span>
+                                </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuSubContent>
+                    </DropdownMenuPortal>
+                </DropdownMenuSub>
                 <DropdownMenuItem asChild>
                     <Link
                         className="block w-full cursor-pointer"
@@ -41,7 +85,7 @@ export function UserMenuContent({ user }: Props) {
                         onClick={cleanup}
                     >
                         <Settings className="mr-2" />
-                        Settings
+                        {t('common.settings')}
                     </Link>
                 </DropdownMenuItem>
             </DropdownMenuGroup>
@@ -55,7 +99,7 @@ export function UserMenuContent({ user }: Props) {
                     data-test="logout-button"
                 >
                     <LogOut className="mr-2" />
-                    Log out
+                    {t('common.logout')}
                 </Link>
             </DropdownMenuItem>
         </>

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -35,12 +36,27 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $locale = app()->getLocale();
+        $i18n = [];
+        $i18nPath = base_path("lang/{$locale}.json");
+
+        if (File::exists($i18nPath)) {
+            $decoded = json_decode(File::get($i18nPath), true);
+
+            if (is_array($decoded)) {
+                $i18n = $decoded;
+            }
+        }
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),
             ],
+            'locale' => $locale,
+            'locales' => config('app.supported_locales', ['en']),
+            'i18n' => $i18n,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
